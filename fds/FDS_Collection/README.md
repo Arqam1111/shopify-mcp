@@ -1,4 +1,4 @@
-# FDS Collection — Billing app (v1.0)
+# FDS Collection — Billing app (v1.1)
 
 Bills for unstitched and stitched dresses, with photo bills sent on WhatsApp, a
 "Not paid yet" list, customers, Google review requests and reports.
@@ -19,8 +19,13 @@ phones pick up the update.
 3. Optional **Note**.
 4. **Paid** (Cash / UPI / Card) or **Not paid yet** (with optional advance).
 5. **Save & make bill** → *Send bill PDF on WhatsApp* opens the share sheet;
-   pick WhatsApp and the customer. The PDF has big photos, a pink theme, a
-   Thank-You card, and tap-able Instagram and Google review buttons.
+   pick WhatsApp and the customer.
+
+## The bill PDF (v1.1)
+Always **one page**, clean white design with pink accents. Item photos are
+sized to fill the free space (one photo = very big; many photos = a grid).
+Unstitched / Stitched is chosen while billing but is not printed on the PDF.
+The Instagram and "Rate us on Google" buttons on the PDF are real links.
 
 ## Where data is kept
 Everything (bills and photos) is saved **on this phone only**. Use
