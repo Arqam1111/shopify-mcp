@@ -3,14 +3,17 @@
 Bills for unstitched and stitched dresses, with photo bills sent on WhatsApp, a
 "Not paid yet" list, customers, Google review requests and reports.
 
-## Put it online (Netlify)
-1. Open app.netlify.com → **Add new site → Deploy manually**.
-2. Drag this whole folder (`FDS_Collection`) onto the page.
-3. Open the link on the shop phone in Chrome → menu → **Add to Home screen**.
+## Where it is online (GitHub Pages — free, no badge)
+Link: https://arqam1111.github.io/shopify-mcp/
 
-To update later: drag the new folder onto the same site's **Deploys** page.
-Every new version must change `C='fds-v1'` in `sw.js` (fds-v2, fds-v3, …) so
+GitHub publishes this `docs` folder (Settings → Pages → Deploy from a branch →
+branch `claude/new-session-qiyuho`, folder `/docs`). Every push to that branch
+updates the site in a minute or two.
+
+Every new version must change `C='fds-vN'` in `sw.js` (fds-v3, fds-v4, …) so
 phones pick up the update.
+
+On the shop phone: open the link in Chrome → menu → **Add to Home screen**.
 
 ## How a bill works
 1. Tap **+** → customer name and phone (phone is used for WhatsApp).
