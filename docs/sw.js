@@ -1,5 +1,5 @@
 /* FDS Collection — service worker. Bump C on every deploy so phones pick up the new version. */
-const C='fds-v2';
+const C='fds-v3';
 const FONTS='fds-fonts';
 const SHELL=['./','index.html','pdf.js','jspdf.umd.min.js','manifest.json','logo.jpg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{

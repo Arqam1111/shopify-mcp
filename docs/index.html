@@ -217,6 +217,17 @@ body.onbill .main{padding-bottom:190px}
 .ready .tick .ic{width:36px;height:36px;stroke-width:2.6}
 .ready h3{margin:0;font-size:20px}.ready p{margin:4px 0 0;color:var(--grey);font-size:13.5px}
 .actions{display:grid;gap:10px;margin-top:16px}
+.wasteps{background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--sh)}
+.wsh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink2);margin:2px 4px 10px}
+.wsh .ic{color:#12A150}
+.wstep{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;color:#fff;margin-top:8px;
+  background:linear-gradient(135deg,#25D366,#12A150);box-shadow:0 8px 18px rgba(18,161,80,.25)}
+.wstep:first-of-type{margin-top:0}
+.wstep i{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-style:normal;font-weight:800;flex:none}
+.wstep b{display:block;font-size:15px}.wstep small{display:block;font-size:12px;opacity:.92;margin-top:1px}
+.wstep.done{background:var(--green-l);color:var(--green);box-shadow:none}
+.wstep.done i{background:var(--green);color:#fff}
+.wstep.done i .ic{width:18px;height:18px;stroke-width:2.6}
 .revbox{margin-top:14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#FFF8E6,#FFEFD0);border:1px solid #F7DFA4}
 .revbox b{display:flex;align-items:center;gap:8px;color:#7A4A00;font-size:14px}
 .revbox span{display:block;font-size:12.5px;color:#9A6A20;margin:4px 0 10px}
@@ -466,7 +477,7 @@ body.onbill .main{padding-bottom:190px}
             <div><label class="lbl">Next bill number</label><input class="in" id="sNext" inputmode="numeric" onchange="saveSet()"></div></div>
           <button class="btn soft full" style="margin-top:14px" onclick="previewSample()"><svg class="ic"><use href="#i-eye"/></svg>See a sample bill PDF</button>
         </div>
-        <div class="muted" style="text-align:center;margin:8px 0 20px">FDS Collection · Version 1.1</div>
+        <div class="muted" style="text-align:center;margin:8px 0 20px">FDS Collection · Version 1.2</div>
       </div>
     </div>
   </section>
@@ -808,13 +819,35 @@ function reminderMsg(c){
 }
 function waLink(phone,msg){ return 'https://wa.me/'+(phone?'91'+normPhone(phone):'')+'?text='+encodeURIComponent(msg); }
 function downloadBlob(blob,name){ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); }
+const WA_DONE={};
+function firstName(b){ return ((b.customer.name||'').trim().split(/\s+/)[0])||'the customer'; }
+/* A web page can send text straight to one number, but a file must go through the
+   phone's share list — so open the customer's chat first; they are then the top
+   chat in WhatsApp when the PDF is shared. */
+function waSteps(b){
+  const no=esc(b.no), nm=esc(firstName(b));
+  if(!b.customer.phone)return '<button class="btn wa full" onclick="sharePdf(\''+no+'\')">'+ic('whatsapp')+'Send bill PDF on WhatsApp</button>';
+  const d=!!WA_DONE[b.no];
+  return '<div class="wasteps"><div class="wsh">'+ic('whatsapp')+'Send on WhatsApp</div>'+
+    '<button class="wstep'+(d?' done':'')+'" onclick="waOpenChat(\''+no+'\')"><i>'+(d?ic('check'):'1')+'</i><span><b>'+(d?'Chat opened':'Open '+nm+'\u2019s chat')+'</b>'+
+      '<small>'+(d?'Tap again to open it again':'Goes straight to +91 '+esc(b.customer.phone)+' with the thank-you message')+'</small></span></button>'+
+    '<button class="wstep" onclick="sharePdf(\''+no+'\')"><i>2</i><span><b>Send the bill PDF</b>'+
+      '<small>Choose WhatsApp \u2192 '+nm+' is at the top of the list</small></span></button></div>';
+}
+function waOpenChat(no){
+  const b=BILLS[no]; if(!b||!b.customer.phone)return;
+  window.open(waLink(b.customer.phone,thankMsg(b)),'_blank');
+  WA_DONE[no]=Date.now();
+  setTimeout(()=>{ if(ovStack.includes('readyOv'))openReady(no,false,true); if(ovStack.includes('bdOv'))openBill(no,true); },300);
+}
 async function sharePdf(no){
   const b=BILLS[no]; if(!b)return;
   let blob=PDFC[no]&&PDFC[no].k===pdfKey(b)?PDFC[no].blob:null;
   if(!blob){ busy(true,'Making the bill…'); try{ blob=await billPdf(b); }catch(e){ busy(false); toast('Could not make the PDF'); return; } busy(false); }
   const file=new File([blob],fileName(b),{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file],text:thankMsg(b),title:b.no}); return; }
+    const data={files:[file],title:b.no}; if(!WA_DONE[no])data.text=thankMsg(b);
+    try{ await navigator.share(data); return; }
     catch(e){ if(e&&e.name==='AbortError')return; if(e&&e.name==='NotAllowedError'){ toast('Bill is ready — tap Send again'); return; } }
   }
   downloadBlob(blob,fileName(b));
@@ -846,9 +879,7 @@ function openReady(no,wasEdit,refresh){
   const p=pending(b);
   $('readyBody').innerHTML='<div class="ready"><div class="tick">'+ic('check')+'</div><h3>'+(wasEdit?'Bill updated':'Bill saved')+' · '+esc(b.no)+'</h3>'+
     '<p>'+esc(b.customer.name||'Customer')+' · '+money(b.total)+(p>0?' · <b style="color:var(--red)">'+money(p)+' not paid yet</b>':' · Paid')+'</p></div>'+
-    '<div class="actions">'+
-    '<button class="btn wa" onclick="sharePdf(\''+esc(no)+'\')">'+ic('whatsapp')+'Send bill PDF on WhatsApp</button>'+
-    '<button class="btn ghost" onclick="sendThanks(\''+esc(no)+'\')"'+(b.customer.phone?'':' disabled')+'>'+ic('insta')+'Send thank-you message + Instagram</button>'+
+    '<div class="actions">'+waSteps(b)+
     '<div class="row2"><button class="btn ghost" onclick="viewPdf(\''+esc(no)+'\')">'+ic('eye')+'View PDF</button>'+
     '<button class="btn ghost" onclick="downloadPdf(\''+esc(no)+'\')">'+ic('download')+'Download</button></div></div>'+
     revBox(b)+
@@ -876,10 +907,9 @@ function openBill(no,refresh){
   h+='</div>';
   if(p>0)h+='<div class="row2" style="margin-bottom:10px"><button class="btn" style="background:linear-gradient(135deg,#19B86A,#0E9F55);box-shadow:0 8px 18px rgba(14,159,85,.25)" onclick="markPaid(\''+esc(no)+'\')">'+ic('check')+'Fully paid</button>'+
     '<button class="btn ghost" onclick="openPay(\''+esc(no)+'\')">'+ic('wallet')+'Part payment</button></div>';
-  h+='<div class="actions" style="margin-top:0"><button class="btn wa" onclick="sharePdf(\''+esc(no)+'\')">'+ic('whatsapp')+'Send bill PDF on WhatsApp</button>'+
+  h+='<div class="actions" style="margin-top:0">'+waSteps(b)+
     '<div class="row2"><button class="btn ghost" onclick="viewPdf(\''+esc(no)+'\')">'+ic('eye')+'View PDF</button>'+
-    '<button class="btn ghost" onclick="sendThanks(\''+esc(no)+'\')"'+(ph?'':' disabled')+'>'+ic('insta')+'Message</button></div>'+
-    '<button class="btn ghost" onclick="editBill(\''+esc(no)+'\')">'+ic('pencil')+'Edit bill</button></div>';
+    '<button class="btn ghost" onclick="editBill(\''+esc(no)+'\')">'+ic('pencil')+'Edit bill</button></div></div>';
   h+=revBox(b);
   h+='<button class="delb" onclick="deleteBill(\''+esc(no)+'\')">'+ic('trash')+'Delete this bill</button>';
   $('bdBody').innerHTML=h;
