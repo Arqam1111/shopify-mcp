@@ -1,9 +1,10 @@
-/* FDS Collection — one-page bill PDF.
+/* Shop bill PDF (one page).
    The page is painted on a canvas (web fonts, the rupee sign, big photos) and
    placed into a single A4 jsPDF page. Photo sizes adapt so every bill fits one page. */
 (function(){
 const W=1240,H=1754,M=80,CW=W-2*M;
-const PINK='#E6007E',DEEP='#9E0058',INK='#2E0F22',GREY='#8A6E7E',LINE='#F2D9E6',TINT='#FFF5FA',GOLD='#C8962B';
+const BC=(window.BRAND&&window.BRAND.colors)||{};
+const PINK=BC.pink||'#E6007E',DEEP=BC.deep||'#9E0058',INK='#2E0F22',GREY='#8A6E7E',LINE='#F2D9E6',TINT='#FFF5FA',GOLD='#C8962B';
 const F_SANS='Poppins, "Segoe UI", Roboto, Arial, sans-serif';
 const F_SERIF='"Playfair Display", Georgia, "Times New Roman", serif';
 const F_SCRIPT='"Great Vibes", "Brush Script MT", "Segoe Script", cursive';
@@ -48,7 +49,7 @@ function header(x,S,b,logo){
   const ls=112, ly=58;
   if(logo){ x.save(); rr(x,M,ly,ls,ls,24); x.clip(); x.drawImage(logo,M,ly,ls,ls); x.restore(); rr(x,M,ly,ls,ls,24); x.strokeStyle=LINE; x.lineWidth=2; x.stroke(); }
   const tx=M+ls+30;
-  x.fillStyle=DEEP; font(x,'700',50,F_SERIF); x.fillText(S.shop||'FDS Collection',tx,ly+52);
+  x.fillStyle=DEEP; font(x,'700',50,F_SERIF); x.fillText(S.shop||(window.BRAND&&window.BRAND.shop)||'',tx,ly+52);
   x.fillStyle=GREY; font(x,'500',21); x.fillText(S.tagline||'',tx,ly+86);
   font(x,'500',20); x.fillText(phonesLine(S),tx,ly+114);
   label(x,'INVOICE',W-M,ly+22,PINK,'right');
@@ -131,7 +132,7 @@ function bottomBlock(x,S,b,top,links){
   const lw=CW-tw-50; let ly=top+64;
   if(b.note){ label(x,'NOTE',M,ly); x.fillStyle=INK; font(x,'500',21); wrap(x,b.note,lw,2).forEach((l,i)=>x.fillText(l,M,ly+34+i*30)); ly+=110; }
   x.fillStyle=PINK; font(x,'400',64,F_SCRIPT); x.fillText('Thank you!',M,ly+44);
-  x.fillStyle=GREY; font(x,'500',21); x.fillText('for shopping with '+(S.shop||'FDS Collection')+' — visit again soon',M,ly+84);
+  x.fillStyle=GREY; font(x,'500',21); x.fillText('for shopping with '+(S.shop||(window.BRAND&&window.BRAND.shop)||'')+' — visit again soon',M,ly+84);
   let px=M; const py=ly+108, pills=[];
   const ih=instaHandle(S.insta); if(ih)pills.push({t:ih,url:S.insta,ig:1}); if(S.review)pills.push({t:'Rate us on Google',url:S.review});
   pills.forEach(p=>{
@@ -182,7 +183,7 @@ window.makeBillPdf=async function(b,S,getPhoto){
   const k=210/W;
   pdf.addImage(r.pages[0].toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297,undefined,'FAST');
   r.links.forEach(l=>pdf.link(l.x*k,l.y*k,l.w*k,l.h*k,{url:l.url}));
-  pdf.setProperties({title:(S.shop||'FDS Collection')+' - '+b.no});
+  pdf.setProperties({title:(S.shop||(window.BRAND&&window.BRAND.shop)||'')+' - '+b.no});
   return pdf.output('blob');
 };
 })();

@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#E6007E">
-<title>FDS Collection</title>
+<title>Billing</title>
+<script src="brand.js"></script>
+<script>
+(function(){ const B=window.BRAND, c=B.colors||{}, r=document.documentElement.style;
+  document.title=B.shop;
+  if(c.pink)r.setProperty('--pink',c.pink); if(c.pink2)r.setProperty('--pink2',c.pink2); if(c.deep)r.setProperty('--deep',c.deep);
+  if(c.blush)r.setProperty('--blush',c.blush); if(c.bg)r.setProperty('--bg',c.bg);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',c.pink||'#E6007E'); })();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -279,6 +287,12 @@ body.onbill .main{padding-bottom:190px}
 .revli:last-child{border-bottom:none}
 .revli .m{flex:1;min-width:0}.revli .m b{display:block;font-size:14px}.revli .m span{font-size:12px;color:var(--grey)}
 
+.syncpill{float:right;font-style:normal;font-size:11px;font-weight:700;padding:3px 9px 3px 8px;border-radius:999px;background:rgba(255,255,255,.2);display:inline-flex;align-items:center;gap:5px}
+.syncpill::before{content:'';width:7px;height:7px;border-radius:50%;background:#FFD166}
+.syncpill.on::before{background:#3DF08A}.syncpill.err::before{background:#FF5A5A}.syncpill.off::before{background:#ddd}
+.syncbox{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:var(--blush);font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:12px}
+.syncbox i{width:10px;height:10px;border-radius:50%;background:#F5B400;flex:none}
+.syncbox.on i{background:#16B364}.syncbox.err i{background:#E5484D}.syncbox.off i{background:#B9A6B1}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#2E0F22;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;
   z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -327,7 +341,7 @@ body.onbill .main{padding-bottom:190px}
 </svg>
 
 <aside class="rail">
-  <div class="rbrand"><img src="logo.jpg" alt=""><div><b>FDS Collection</b><span>Billing &amp; reports</span></div></div>
+  <div class="rbrand"><img src="logo.jpg" alt=""><div><b class="brandName"></b><span>Billing &amp; reports</span></div></div>
   <button class="btn rnew" onclick="newBill()"><svg class="ic"><use href="#i-plus"/></svg>New bill</button>
   <button class="rnav" data-nav="home" onclick="showTab('home')"><svg class="ic"><use href="#i-home"/></svg>Home</button>
   <button class="rnav" data-nav="bills" onclick="showTab('bills')"><svg class="ic"><use href="#i-receipt"/></svg>Bills</button>
@@ -342,9 +356,9 @@ body.onbill .main{padding-bottom:190px}
     <div class="homegrid">
       <div>
         <div class="hero">
-          <div class="brandrow"><img src="logo.jpg" alt=""><div><b>FDS Collection</b><span>Unstitched &amp; stitched dresses</span></div>
+          <div class="brandrow"><img src="logo.jpg" alt=""><div><b class="brandName"></b><span class="brandTag"></span></div>
             <button class="iconb" onclick="showTab('more')" aria-label="More"><svg class="ic"><use href="#i-menu"/></svg></button></div>
-          <div class="hk">Today's sales</div>
+          <div class="hk">Today's sales<em class="syncpill wait" id="syncPill">Connecting…</em></div>
           <div class="hv" id="hToday">&#8377;0</div>
           <div class="hs" id="hTodaySub">No bills yet today</div>
           <button class="btn white" onclick="newBill()"><svg class="ic"><use href="#i-plus"/></svg>New bill</button>
@@ -451,8 +465,9 @@ body.onbill .main{padding-bottom:190px}
           <div id="revList"></div>
         </div>
         <div class="card">
-          <div class="chd"><svg class="ic"><use href="#i-cloud"/></svg>Backup</div>
-          <div class="muted">Bills and photos are saved on this phone. Download a backup every week and keep it in Google Drive.</div>
+          <div class="chd"><svg class="ic"><use href="#i-cloud"/></svg>Sync &amp; backup</div>
+          <div class="syncbox" id="syncBox"><i></i><span id="syncMore">Connecting…</span></div>
+          <div class="muted">Bills, photos and reports are saved online and show on every phone or computer that opens this app's link. An extra backup file is still a good idea once a month.</div>
           <div class="row2" style="margin-top:12px">
             <button class="btn ghost" onclick="exportBackup()"><svg class="ic"><use href="#i-download"/></svg>Download</button>
             <button class="btn ghost" onclick="$('restoreFile').click()"><svg class="ic"><use href="#i-upload"/></svg>Restore</button>
@@ -477,7 +492,7 @@ body.onbill .main{padding-bottom:190px}
             <div><label class="lbl">Next bill number</label><input class="in" id="sNext" inputmode="numeric" onchange="saveSet()"></div></div>
           <button class="btn soft full" style="margin-top:14px" onclick="previewSample()"><svg class="ic"><use href="#i-eye"/></svg>See a sample bill PDF</button>
         </div>
-        <div class="muted" style="text-align:center;margin:8px 0 20px">FDS Collection · Version 1.2</div>
+        <div class="muted" style="text-align:center;margin:8px 0 20px" id="verLine"></div>
       </div>
     </div>
   </section>
@@ -578,14 +593,20 @@ let toastT; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.
 function busy(on,txt){ $('busy').classList.toggle('show',!!on); if(txt)$('busyTxt').textContent=txt; }
 
 /* ================= data ================= */
-const DEF={shop:'FDS Collection',tagline:'Unstitched & Stitched Dress Materials',phone1:'9867011866',phone2:'8779905889',
-  insta:'https://www.instagram.com/fds__collection/',review:'https://g.page/r/CUdEQ2JOcPsQECE/review',
-  address:'Bande Ali Bldg, Shop No 16, Nawroji Hill Rd No 1, Opp Dongri Bazaar, Opp Ahmedi Restaurant, Mumbai 400009',
-  addrOnPdf:false,prefix:'FDS-',next:1};
-let S=Object.assign({},DEF,lsGet('fds_settings',{}));
-let BILLS=lsGet('fds_bills',{});
+const BR=window.BRAND;
+/* both shops can live on the same web address, so every stored key carries the shop's own prefix */
+function K(n){ return BR.key+'_'+n; }
+const DEF={shop:BR.shop,tagline:BR.tagline||'',phone1:BR.phone1||'',phone2:BR.phone2||'',
+  insta:BR.insta||'',review:BR.review||'',address:BR.address||'',addrOnPdf:false,prefix:BR.prefix||'',next:1};
+let S=Object.assign({},DEF,lsGet(K('settings'),{}));
+let BILLS=lsGet(K('bills'),{});
 const MODES=['Cash','UPI','Card'];
-function saveBills(){ return lsSet('fds_bills',BILLS); }
+function saveBills(){ return lsSet(K('bills'),BILLS); }
+function applyBrandText(){
+  document.querySelectorAll('.brandName').forEach(e=>e.textContent=S.shop||BR.shop);
+  document.querySelectorAll('.brandTag').forEach(e=>e.textContent=BR.appTag||'');
+  if($('verLine'))$('verLine').textContent=(S.shop||BR.shop)+' · Version '+(BR.version||'2.0');
+}
 function received(b){ return (b.payments||[]).reduce((s,p)=>s+num(p.amt),0); }
 function pending(b){ return Math.max(0,+(num(b.total)-received(b)).toFixed(2)); }
 function pcs(n){ return n+(n===1?' pc':' pcs'); }
@@ -600,7 +621,7 @@ function phonesTxt(){ return [S.phone1,S.phone2].filter(Boolean).join(' / '); }
 
 /* photos live in IndexedDB — localStorage is far too small for them */
 let idb=null; const THUMBS={};
-function idbOpen(){ return new Promise(res=>{ try{ const r=indexedDB.open('fds',1);
+function idbOpen(){ return new Promise(res=>{ try{ const r=indexedDB.open(BR.key,1);
   r.onupgradeneeded=()=>{ r.result.createObjectStore('photos'); r.result.createObjectStore('thumbs'); };
   r.onsuccess=()=>{ idb=r.result; res(idb); }; r.onerror=()=>res(null); }catch(e){ res(null); } }); }
 function idbReq(store,mode,fn){ return new Promise((res,rej)=>{ if(!idb)return res(null); const t=idb.transaction(store,mode); const q=fn(t.objectStore(store));
@@ -611,13 +632,17 @@ const idbDel=(s,k)=>idbReq(s,'readwrite',o=>o.delete(k));
 function idbAll(store){ return new Promise(res=>{ const out={}; if(!idb)return res(out); const t=idb.transaction(store,'readonly');
   t.objectStore(store).openCursor().onsuccess=e=>{ const c=e.target.result; if(c){ out[c.key]=c.value; c.continue(); } };
   t.oncomplete=()=>res(out); t.onerror=()=>res(out); }); }
-function getPhoto(id){ return idbGet('photos',id).then(v=>v||THUMBS[id]||null).catch(()=>THUMBS[id]||null); }
+async function getPhoto(id){
+  let v=await idbGet('photos',id).catch(()=>null); if(v)return v;
+  if(db&&cloudOn){ try{ const sn=await withTimeout(db.ref(BR.key+'/photos/'+id).once('value'),9000); v=sn&&sn.val();
+      if(v){ idbPut('photos',id,v).catch(()=>{}); return v; } }catch(e){} }
+  return THUMBS[id]||null; }
 function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
 function shrink(img,max,q){ const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)); const c=document.createElement('canvas');
   c.width=Math.round(img.naturalWidth*r); c.height=Math.round(img.naturalHeight*r); const x=c.getContext('2d');
   x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',q); }
-async function compressFile(file){ const u=URL.createObjectURL(file); try{ const img=await loadImg(u); return {full:shrink(img,1600,0.86),thumb:shrink(img,360,0.8)}; } finally{ URL.revokeObjectURL(u); } }
-function thumbHtml(id,cls){ return id&&THUMBS[id]?'<img src="'+THUMBS[id]+'" alt="" loading="lazy"'+(cls?' class="'+cls+'"':'')+'>':ic('dress'); }
+async function compressFile(file){ const u=URL.createObjectURL(file); try{ const img=await loadImg(u); return {full:shrink(img,1280,0.84),thumb:shrink(img,360,0.8)}; } finally{ URL.revokeObjectURL(u); } }
+function thumbHtml(id,cls){ if(id&&!THUMBS[id])needThumb(id); return id&&THUMBS[id]?'<img src="'+THUMBS[id]+'" alt="" loading="lazy"'+(cls?' class="'+cls+'"':'')+'>':ic('dress'); }
 
 /* ================= navigation & sheets ================= */
 let curTab='home';
@@ -650,8 +675,8 @@ async function showPhoto(id,cap){ const src=await getPhoto(id); if(src)openLight
 
 /* ================= new bill ================= */
 function blankDraft(){ return {editing:null,name:'',phone:'',date:todayISO(),items:[],note:'',pay:'paid',mode:'Cash',adv:''}; }
-let D=lsGet('fds_draft',null)||blankDraft();
-function saveDraft(){ lsSet('fds_draft',D); }
+let D=lsGet(K('draft'),null)||blankDraft();
+function saveDraft(){ lsSet(K('draft'),D); }
 function draftField(k,v){ D[k]=v; saveDraft(); }
 function newBill(){
   const has=D.items.length||D.name||D.phone;
@@ -713,7 +738,7 @@ function renderItems(){
 let IT=null;
 function openItem(i){
   const it=i>=0?D.items[i]:null;
-  IT={i:i,photo:it?it.photo:'',newPhoto:null,type:it?it.type:(lsGet('fds_lasttype','unstitched'))};
+  IT={i:i,photo:it?it.photo:'',newPhoto:null,type:it?it.type:(lsGet(K('lasttype'),'unstitched'))};
   $('itTitle').textContent=it?'Edit item':'Add item';
   $('itSaveLbl').textContent=it?'Save item':'Add to bill';
   $('itName').value=it?it.name:''; $('itRate').value=it?it.rate:''; $('itQty').value=it?it.qty:1;
@@ -749,15 +774,25 @@ async function saveItem(){
   const name=($('itName').value||'').trim()||(IT.type==='stitched'?'Stitched dress':'Unstitched dress material');
   const it={name:name,type:IT.type,rate:rate,qty:qty,amt:+(rate*qty).toFixed(2),photo:photo||''};
   if(IT.i>=0)D.items[IT.i]=it; else D.items.push(it);
-  lsSet('fds_lasttype',IT.type); saveDraft(); closeOv('itemOv'); renderItems();
+  lsSet(K('lasttype'),IT.type); saveDraft(); closeOv('itemOv'); renderItems();
 }
 function delItem(){ if(IT.i<0)return; if(!confirm('Remove this item from the bill?'))return; D.items.splice(IT.i,1); saveDraft(); closeOv('itemOv'); renderItems(); }
 
 /* ---- save ---- */
-function nextNo(){ let n=Math.max(1,Math.round(num(S.next))||1), no;
-  do{ no=(S.prefix||'')+String(n).padStart(4,'0'); n++; }while(BILLS[no]);
-  S.next=n; lsSet('fds_settings',S); return no; }
-function saveBill(){
+function maxLocalNo(){ const pre=S.prefix||''; let m=0;
+  Object.keys(BILLS).forEach(no=>{ if(no.indexOf(pre)===0){ const n=parseInt(no.slice(pre.length),10); if(n>m)m=n; } }); return m; }
+/* online, the number comes from one shared counter so two phones never get the same bill number */
+async function nextNo(){
+  const pre=S.prefix||'', floor=Math.max(maxLocalNo(),Math.round(num(S.next))-1);
+  let n=0;
+  if(db&&cloudOn){ try{ const r=await withTimeout(db.ref(BR.key+'/counters/'+ck(pre||'bill')).transaction(v=>Math.max(num(v),floor)+1),6000);
+      if(r&&r.committed)n=num(r.snapshot.val()); }catch(e){} }
+  if(!n)n=floor+1;
+  let no; while(BILLS[no=pre+String(n).padStart(4,'0')])n++;
+  S.next=n+1; lsSet(K('settings'),S); return no; }
+let saving=false;
+async function saveBill(){
+  if(saving)return;
   if(!D.items.length){ toast('Add at least one item'); return; }
   const ph=normPhone(D.phone);
   if(ph.length&&ph.length!==10){ toast('Phone number needs 10 digits'); $('bPhone').focus(); return; }
@@ -772,12 +807,14 @@ function saveBill(){
     const a=Math.min(num(D.adv),total);
     payments=a>0?[{amt:a,mode:D.mode,date:(old&&old.payments&&old.payments[0]&&old.payments[0].date)||date,at:Date.now()}]:[];
   }
-  const no=D.editing||nextNo();
+  saving=true; let no;
+  try{ if(D.editing)no=D.editing; else { busy(true,'Saving…'); no=await nextNo(); } } finally{ busy(false); saving=false; }
   const rec={no:no,date:date,ts:old?old.ts:Date.now(),customer:{name:(D.name||'').trim(),phone:ph},
     items:D.items.map(i=>Object.assign({},i)),total:total,note:(D.note||'').trim(),payments:payments,
     createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now(),reviewAskedAt:old?old.reviewAskedAt||0:0};
   BILLS[no]=rec;
   if(!saveBills()){ delete BILLS[no]; return; }
+  pushBill(no);
   const wasEdit=!!D.editing; D=blankDraft(); saveDraft();
   showTab(wasEdit?'bills':'home'); openReady(no,wasEdit);
 }
@@ -799,7 +836,7 @@ function warmPdf(no){ const b=BILLS[no]; if(b)billPdf(b).catch(()=>{}); }
 function fileName(b){ return (S.shop||'Bill').replace(/\s+/g,'_')+'_'+b.no+'.pdf'; }
 function thankMsg(b){
   const p=pending(b);
-  return 'Thank you for shopping with *'+(S.shop||'FDS Collection')+'* 💖✨'+NL+NL+
+  return 'Thank you for shopping with *'+(S.shop||BR.shop)+'* 💖✨'+NL+NL+
     '🧾 Bill '+b.no+' · '+money(b.total)+NL+
     (p>0?'⏳ Balance pending: '+money(p)+NL:'')+
     'Hope you love your new outfit! 👗'+NL+NL+
@@ -807,13 +844,13 @@ function thankMsg(b){
     '📞 '+phonesTxt();
 }
 function reviewMsg(){
-  return 'Thank you for shopping at *'+(S.shop||'FDS Collection')+'* 💖'+NL+
+  return 'Thank you for shopping at *'+(S.shop||BR.shop)+'* 💖'+NL+
     'Hope you loved your new outfit!'+NL+NL+
     'Agar aapko hamara collection pasand aaya, toh please Google par ek chhota sa review de dijiye ⭐⭐⭐⭐⭐ — isse hamari bahut madad hoti hai.'+NL+NL+
-    '👉 '+S.review+NL+NL+'Shukriya!'+NL+(S.shop||'FDS Collection')+NL+'📞 '+phonesTxt();
+    '👉 '+S.review+NL+NL+'Shukriya!'+NL+(S.shop||BR.shop)+NL+'📞 '+phonesTxt();
 }
 function reminderMsg(c){
-  return 'Hello from *'+(S.shop||'FDS Collection')+'* 💖'+NL+NL+
+  return 'Hello from *'+(S.shop||BR.shop)+'* 💖'+NL+NL+
     'A gentle reminder: '+money(c.pending)+' is pending on your bill'+(c.dueBills.length>1?'s ':' ')+c.dueBills.map(b=>b.no).join(', ')+'.'+NL+
     'You can pay by cash or UPI whenever convenient.'+NL+NL+'Thank you! 🙏'+NL+'📞 '+phonesTxt();
 }
@@ -864,7 +901,7 @@ function sendThanks(no){ const b=BILLS[no]; if(!b.customer.phone){ toast('No pho
 function askReview(no){
   const b=BILLS[no]; if(!b||!b.customer.phone){ toast('No phone number on this bill'); return; }
   window.open(waLink(b.customer.phone,reviewMsg()),'_blank');
-  b.reviewAskedAt=Date.now(); saveBills();
+  b.reviewAskedAt=Date.now(); saveBills(); pushBill(no);
   setTimeout(()=>{ if(ovStack.includes('bdOv'))openBill(no,true); if(ovStack.includes('readyOv'))openReady(no,false,true); if(curTab==='more')renderMore(); if(curTab==='home')renderHome(); },400);
 }
 function askedFor(phone){ let t=0; Object.values(BILLS).forEach(b=>{ if(b.customer.phone===phone&&num(b.reviewAskedAt)>t)t=num(b.reviewAskedAt); }); return t; }
@@ -918,7 +955,7 @@ function openBill(no,refresh){
 }
 function markPaid(no){ const b=BILLS[no]; const p=pending(b); if(p<=0)return;
   if(!confirm('Mark '+money(p)+' as received today?'))return;
-  b.payments=(b.payments||[]).concat([{amt:p,mode:'Cash',date:todayISO(),at:Date.now()}]); b.updatedAt=Date.now(); saveBills();
+  b.payments=(b.payments||[]).concat([{amt:p,mode:'Cash',date:todayISO(),at:Date.now()}]); b.updatedAt=Date.now(); saveBills(); pushBill(no);
   toast('Marked as paid'); openBill(no,true); refreshTab(); }
 let payNo=null, payMode='Cash';
 function openPay(no){ const b=BILLS[no]; payNo=no; payMode='Cash';
@@ -927,14 +964,16 @@ function openPay(no){ const b=BILLS[no]; payNo=no; payMode='Cash';
 function renderPayModes(){ const c=$('payModes'); c.innerHTML=''; MODES.forEach(m=>{ const b=document.createElement('button'); b.type='button'; b.textContent=m; b.className=payMode===m?'on':''; b.onclick=()=>{ payMode=m; renderPayModes(); }; c.appendChild(b); }); }
 function savePayment(){ const b=BILLS[payNo]; const a=num($('payAmt').value); if(a<=0){ toast('Enter the amount'); return; }
   if(a>pending(b)+0.01&&!confirm('This is more than the pending '+money(pending(b))+'. Save anyway?'))return;
-  b.payments=(b.payments||[]).concat([{amt:a,mode:payMode,date:todayISO(),at:Date.now()}]); b.updatedAt=Date.now(); saveBills();
+  b.payments=(b.payments||[]).concat([{amt:a,mode:payMode,date:todayISO(),at:Date.now()}]); b.updatedAt=Date.now(); saveBills(); pushBill(payNo);
   toast('Payment saved'); swapOv('payOv','bdOv'); openBill(payNo,true); refreshTab(); }
 function deleteBill(no){ if(!confirm('Delete bill '+no+'? This cannot be undone.'))return;
-  const b=BILLS[no]; delete BILLS[no]; saveBills();
-  (b.items||[]).forEach(it=>{ if(it.photo&&!photoUsed(it.photo)){ idbDel('photos',it.photo).catch(()=>{}); idbDel('thumbs',it.photo).catch(()=>{}); delete THUMBS[it.photo]; } });
+  const b=BILLS[no]; delete BILLS[no]; saveBills(); cloudSet('bills/'+ck(no),null);
+  (b.items||[]).forEach(it=>{ if(it.photo&&!photoUsed(it.photo)){ idbDel('photos',it.photo).catch(()=>{}); idbDel('thumbs',it.photo).catch(()=>{}); delete THUMBS[it.photo];
+    cloudSet('photos/'+it.photo,null); cloudSet('thumbs/'+it.photo,null); } });
   closeOv('bdOv'); refreshTab(); toast('Bill deleted'); }
 function photoUsed(id){ return Object.values(BILLS).some(b=>(b.items||[]).some(i=>i.photo===id))||D.items.some(i=>i.photo===id); }
-function refreshTab(){ if(curTab==='home')renderHome(); else if(curTab==='bills')renderBills(); else if(curTab==='cust')renderCust(); else if(curTab==='rep')renderRep(); }
+function refreshTab(){ if(curTab==='home')renderHome(); else if(curTab==='bills')renderBills(); else if(curTab==='cust')renderCust(); else if(curTab==='rep')renderRep();
+  else if(curTab==='more'&&!(document.activeElement&&$('tab-more').contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON'))renderMore(); }
 
 /* ================= lists ================= */
 function billRow(b){
@@ -1083,8 +1122,8 @@ function renderMore(){
   $('sShop').value=S.shop||''; $('sTag').value=S.tagline||''; $('sP1').value=S.phone1||''; $('sP2').value=S.phone2||'';
   $('sInsta').value=S.insta||''; $('sRev').value=S.review||''; $('sAddrOn').checked=!!S.addrOnPdf; $('sAddr').value=S.address||'';
   $('addrBox').classList.toggle('hide',!S.addrOnPdf);
-  $('sPrefix').value=S.prefix||''; $('sNext').value=S.next||1;
-  const lb=lsGet('fds_lastbackup',0); $('lastBackup').textContent=lb?'Last backup: '+new Date(lb).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'No backup downloaded yet.';
+  $('sPrefix').value=S.prefix||''; $('sNext').value=Math.max(S.next||1,maxLocalNo()+1);
+  const lb=lsGet(K('lastbackup'),0); $('lastBackup').textContent=lb?'Last backup: '+new Date(lb).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'No backup downloaded yet.';
   const ppl=reviewPeople();
   $('revList').innerHTML=ppl.length?ppl.slice(0,40).map(r=>'<div class="revli"><div class="m"><b>'+esc(r.name||r.phone)+'</b><span>'+esc(r.bill.no)+' · '+esc(shortDate(r.bill.date))+(r.asked?' · asked '+new Date(r.asked).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')+'</span></div>'+
     '<button class="btn sm '+(r.asked?'ghost':'')+'" onclick="askReview(\''+esc(r.bill.no)+'\')">'+ic('star')+(r.asked?'Again':'Ask')+'</button></div>').join(''):'<div class="muted">Customers with a phone number show here after their first bill.</div>';
@@ -1092,8 +1131,10 @@ function renderMore(){
 function saveSet(){
   S.shop=$('sShop').value.trim()||DEF.shop; S.tagline=$('sTag').value.trim(); S.phone1=normPhone($('sP1').value); S.phone2=normPhone($('sP2').value);
   S.insta=$('sInsta').value.trim(); S.review=$('sRev').value.trim(); S.addrOnPdf=$('sAddrOn').checked; S.address=$('sAddr').value.trim();
-  S.prefix=$('sPrefix').value.trim(); S.next=Math.max(1,Math.round(num($('sNext').value))||1);
-  lsSet('fds_settings',S); renderMore(); toast('Saved');
+  S.prefix=$('sPrefix').value.trim();
+  const nx=Math.max(1,Math.round(num($('sNext').value))||1);
+  if(nx!==S.next){ S.next=nx; cloudSet('counters/'+ck(S.prefix||'bill'),nx-1); }
+  lsSet(K('settings'),S); cloudSet('settings',sharedSettings()); applyBrandText(); renderMore(); toast('Saved');
 }
 async function previewSample(){
   const thumbs=Object.keys(THUMBS).slice(0,2);
@@ -1110,35 +1151,129 @@ async function previewSample(){
 async function exportBackup(){
   busy(true,'Preparing backup…');
   try{
-    const data={app:'fds-collection',v:1,at:Date.now(),settings:S,bills:BILLS,photos:await idbAll('photos'),thumbs:await idbAll('thumbs')};
-    downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),'FDS-backup-'+todayISO()+'.json');
-    lsSet('fds_lastbackup',Date.now()); renderMore(); toast('Backup downloaded');
+    const data={app:BR.key+'-collection',v:1,at:Date.now(),settings:S,bills:BILLS,photos:await idbAll('photos'),thumbs:await idbAll('thumbs')};
+    downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),(BR.short||BR.key)+'-backup-'+todayISO()+'.json');
+    lsSet(K('lastbackup'),Date.now()); renderMore(); toast('Backup downloaded');
   }catch(e){ toast('Backup failed'); }
   busy(false);
 }
 async function importBackup(inp){
   const f=inp.files&&inp.files[0]; inp.value=''; if(!f)return;
   let d; try{ d=JSON.parse(await f.text()); }catch(e){ toast('That is not a backup file'); return; }
-  if(!d||d.app!=='fds-collection'||typeof d.bills!=='object'){ toast('That is not an FDS backup file'); return; }
+  if(!d||d.app!==BR.key+'-collection'||typeof d.bills!=='object'){ toast('That is not a '+(S.shop||BR.shop)+' backup file'); return; }
   const n=Object.keys(d.bills).length;
   if(!confirm('Restore '+n+' bills from this backup?\nBills with the same number on this phone will be replaced.'))return;
   busy(true,'Restoring…');
   try{
     for(const k of Object.keys(d.photos||{}))await idbPut('photos',k,d.photos[k]);
     for(const k of Object.keys(d.thumbs||{})){ await idbPut('thumbs',k,d.thumbs[k]); THUMBS[k]=d.thumbs[k]; }
-    Object.assign(BILLS,d.bills); saveBills();
-    if(d.settings){ const keepNext=Math.max(num(S.next),num(d.settings.next)); S=Object.assign({},DEF,d.settings,{next:keepNext}); lsSet('fds_settings',S); }
+    Object.assign(BILLS,d.bills); saveBills(); Object.keys(d.bills).forEach(pushBill);
+    if(d.settings){ const keepNext=Math.max(num(S.next),num(d.settings.next)); S=Object.assign({},DEF,d.settings,{next:keepNext}); lsSet(K('settings'),S); cloudSet('settings',sharedSettings()); applyBrandText(); }
     toast(n+' bills restored');
   }catch(e){ toast('Restore failed'); }
   busy(false); renderMore();
 }
+
+/* ================= cloud sync (Firebase) =================
+   This phone always works from its own copy, so billing never waits for the
+   internet. Changes are queued and sent when online; changes from other phones
+   arrive live. Each shop lives under its own key (fds/, fabiz/ …). */
+let db=null, cloudOn=false, cloudErr='', fbStart=null;
+function ck(k){ return String(k).replace(/[.#$\[\]\/]/g,'_'); }
+function withTimeout(p,ms){ return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]); }
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('load '+src)); document.head.appendChild(s); }); }
+function sharedSettings(){ const o=Object.assign({},S); delete o.next; return o; }
+function cloudQueue(){ return lsGet(K('pending'),{}); }
+function cloudSet(path,val){ const q=cloudQueue(); q[path]=val==null?null:JSON.parse(JSON.stringify(val)); lsSet(K('pending'),q); updateSync(); flushCloud(); }
+function pushBill(no){ const b=BILLS[no]; cloudSet('bills/'+ck(no),b||null); if(b)queuePhotos(b); }
+function queuePhotos(b){ const up=lsGet(K('phup'),{}), q=lsGet(K('phq'),[]); let ch=false;
+  (b.items||[]).forEach(it=>{ if(it.photo&&!up[it.photo]&&q.indexOf(it.photo)<0){ q.push(it.photo); ch=true; } });
+  if(ch){ lsSet(K('phq'),q); flushCloud(); } }
+let flushing=false, flushAgain=false;
+async function flushCloud(){
+  if(!db||!cloudOn)return; if(flushing){ flushAgain=true; return; } flushing=true;
+  try{
+    const q=cloudQueue();
+    for(const p of Object.keys(q)){
+      const v=q[p];
+      try{ await withTimeout(db.ref(BR.key+'/'+p).set(v),20000); cloudErr='';
+        const q2=cloudQueue(); if(JSON.stringify(q2[p])===JSON.stringify(v)){ delete q2[p]; lsSet(K('pending'),q2); } }
+      catch(e){ cloudFail(e); return; }
+    }
+    for(const id of lsGet(K('phq'),[])){
+      const full=await idbGet('photos',id).catch(()=>null), th=THUMBS[id]||await idbGet('thumbs',id).catch(()=>null);
+      try{ if(full)await withTimeout(db.ref(BR.key+'/photos/'+id).set(full),60000);
+        if(th)await withTimeout(db.ref(BR.key+'/thumbs/'+id).set(th),30000);
+        const up=lsGet(K('phup'),{}); up[id]=1; lsSet(K('phup'),up);
+        lsSet(K('phq'),lsGet(K('phq'),[]).filter(x=>x!==id)); }
+      catch(e){ cloudFail(e); return; }
+    }
+  } finally{ flushing=false; updateSync(); if(flushAgain){ flushAgain=false; setTimeout(flushCloud,50); } }
+}
+function cloudFail(e){ const c=(e&&(e.code||e.message))||'error'; console.warn('sync',c);
+  if(/permission|denied|PERMISSION/i.test(c))cloudErr='blocked'; else if(!/timeout/.test(c))cloudErr='error'; updateSync(); }
+function pendingCount(){ return Object.keys(cloudQueue()).length+lsGet(K('phq'),[]).length; }
+function updateSync(){
+  const n=pendingCount(); let st, txt, long;
+  if(!BR.firebase){ st='off'; txt='This phone only'; long='Online sync is not set up — bills are saved on this phone only.'; }
+  else if(cloudErr==='blocked'){ st='err'; txt='Sync blocked'; long='Sync is blocked by the online database settings. Bills are safe on this phone — ask the person who set up the app.'; }
+  else if(!cloudOn){ st='off'; txt=n?'Offline · '+n+' to sync':'Offline'; long='No internet. Bills are saved on this phone'+(n?' and '+n+' change'+(n===1?'':'s')+' will sync':' and will sync')+' when it is back.'; }
+  else if(n){ st='wait'; txt='Syncing…'; long='Sending '+n+' change'+(n===1?'':'s')+' (photos can take a moment)…'; }
+  else { st='on'; txt='Synced'; long='Synced — every phone that opens this link sees the same bills and reports.'; }
+  const p=$('syncPill'); if(p){ p.className='syncpill '+st; p.textContent=txt; }
+  const b=$('syncBox'); if(b){ b.className='syncbox '+st; $('syncMore').textContent=long; }
+}
+let refreshT=null;
+function refreshSoon(){ clearTimeout(refreshT); refreshT=setTimeout(()=>{ refreshTab();
+  if(ovStack.includes('bdOv')&&detailNo&&BILLS[detailNo])openBill(detailNo,true); },150); }
+const thumbWant={};
+function needThumb(id){ if(thumbWant[id]||!db||!cloudOn)return; thumbWant[id]=1;
+  db.ref(BR.key+'/thumbs/'+id).once('value').then(sn=>{ const v=sn&&sn.val(); if(v){ THUMBS[id]=v; idbPut('thumbs',id,v).catch(()=>{}); refreshSoon(); } })
+    .catch(()=>{ delete thumbWant[id]; }); }
+function applyCloudBills(val){
+  cloudErr='';
+  const out={};
+  Object.values(val||{}).forEach(b=>{ if(b&&b.no){ b.items=b.items||[]; b.payments=b.payments||[]; b.customer=b.customer||{name:'',phone:''}; out[b.no]=b; } });
+  const q=cloudQueue();                     /* changes made here that have not reached the cloud yet win */
+  Object.keys(q).forEach(p=>{ if(p.indexOf('bills/')!==0)return; const v=q[p];
+    if(v&&v.no)out[v.no]=v; else Object.keys(out).forEach(n=>{ if('bills/'+ck(n)===p)delete out[n]; }); });
+  const firstTime=!lsGet(K('cloudinit'),0), mine=[];
+  if(firstTime){ Object.values(BILLS).forEach(b=>{ if(!out[b.no]){ out[b.no]=b; mine.push(b.no); } }); lsSet(K('cloudinit'),1); }
+  BILLS=out; saveBills(); mine.forEach(pushBill);
+  if(D.editing&&!BILLS[D.editing]&&curTab!=='bill'){ D=blankDraft(); saveDraft(); }
+  refreshSoon(); updateSync();
+}
+function applyCloudSettings(val){
+  if(val){ S=Object.assign({},DEF,val,{next:S.next}); lsSet(K('settings'),S); applyBrandText(); refreshSoon(); }
+  else if(!cloudQueue().settings)cloudSet('settings',sharedSettings());
+}
+function startCloud(){
+  if(!BR.firebase){ updateSync(); return null; }
+  if(fbStart)return fbStart;
+  fbStart=(async()=>{
+    const B='https://www.gstatic.com/firebasejs/8.10.1/';
+    if(!window.firebase)await loadScript(B+'firebase-app.js');
+    if(!firebase.database)await loadScript(B+'firebase-database.js');
+    if(!firebase.auth)await loadScript(B+'firebase-auth.js');
+    const app=(firebase.apps||[]).find(a=>a.name===BR.key)||firebase.initializeApp(BR.firebase,BR.key);
+    db=app.database();
+    try{ await app.auth().signInAnonymously(); }catch(e){ console.warn('auth',e); }
+    db.ref('.info/connected').on('value',sn=>{ cloudOn=!!sn.val(); updateSync(); if(cloudOn){ flushCloud(); refreshSoon(); } });
+    db.ref(BR.key+'/bills').on('value',sn=>applyCloudBills(sn.val()),cloudFail);
+    db.ref(BR.key+'/settings').on('value',sn=>applyCloudSettings(sn.val()),cloudFail);
+  })().catch(e=>{ console.warn('firebase',e); fbStart=null; db=null; cloudOn=false; updateSync(); });
+  return fbStart;
+}
+window.addEventListener('online',()=>{ if(!db)startCloud(); });
 
 /* ================= start ================= */
 (async function start(){
   await idbOpen();
   Object.assign(THUMBS,await idbAll('thumbs'));
   if(D.editing&&!BILLS[D.editing]){ D=blankDraft(); saveDraft(); }
+  applyBrandText(); updateSync();
   renderHome();
+  setTimeout(startCloud,30);
   history.replaceState({base:1},'');
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

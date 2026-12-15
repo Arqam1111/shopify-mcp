@@ -1,44 +1,53 @@
-# FDS Collection — Billing app (v1.1)
+# Shop billing apps — owner setup guide
 
-Bills for unstitched and stitched dresses, with photo bills sent on WhatsApp, a
-"Not paid yet" list, customers, Google review requests and reports.
+Two separate apps for two separate clients. Same features, separate names,
+logos, colours, bill numbers and **separate online databases** — one client
+can never see the other's bills.
 
-## Where it is online (GitHub Pages — free, no badge)
-Link: https://arqam1111.github.io/shopify-mcp/
+| Client | App link | Bill numbers | Files |
+|---|---|---|---|
+| FDS Collection | https://arqam1111.github.io/shopify-mcp/fds/ | FDS-0001 … | `docs/fds/` |
+| Fabiz Collection | https://arqam1111.github.io/shopify-mcp/fabiz/ | FBZ-0001 … | `docs/fabiz/` |
 
-GitHub publishes this `docs` folder (Settings → Pages → Deploy from a branch →
-branch `claude/new-session-qiyuho`, folder `/docs`). Every push to that branch
-updates the site in a minute or two.
+## 1. Free hosting on GitHub Pages (no badge, no ads) — one time
+1. Sign in to github.com as **Arqam1111**.
+2. Open https://github.com/Arqam1111/shopify-mcp/settings/pages
+3. Source: **Deploy from a branch** · Branch: **claude/new-session-qiyuho** · Folder: **/docs** → **Save**.
+4. After 1–2 minutes both links above work.
 
-Every new version must change `C='fds-vN'` in `sw.js` (fds-v3, fds-v4, …) so
-phones pick up the update.
+## 2. Online sync — one free Firebase project per client
+Do this twice (once for FDS, once for Fabiz). Each is free on the Spark plan.
+1. Go to https://console.firebase.google.com → **Create a project** → name it
+   (e.g. `fds-collection-bills`) → turn Google Analytics **off** → Create.
+2. Left menu **Build → Realtime Database** → **Create database** →
+   location **Singapore (asia-southeast1)** → **Start in locked mode** → Enable.
+3. **Rules** tab → replace everything with the block below → **Publish**:
+   ```json
+   { "rules": { ".read": "auth != null", ".write": "auth != null" } }
+   ```
+4. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable → Save**.
+5. Gear icon **Project settings → General → Your apps →** the **</>** (Web) icon →
+   nickname `bills` → **Register app** (no hosting) → copy the `firebaseConfig`
+   block (apiKey, authDomain, databaseURL, projectId …).
+6. Send that block to Claude (it is not a password; it is meant to sit inside a
+   web app). It goes into that app's `brand.js` as `firebase: { … }`.
 
-On the shop phone: open the link in Chrome → menu → **Add to Home screen**.
+Until a config is added, that app still works fully but keeps bills on each
+phone only (Home shows "This phone only").
 
-## How a bill works
-1. Tap **+** → customer name and phone (phone is used for WhatsApp).
-2. **Add item** → take a photo (or pick from gallery) → Unstitched / Stitched →
-   name, price, quantity → *Add to bill*. Repeat for each piece.
-3. Optional **Note**.
-4. **Paid** (Cash / UPI / Card) or **Not paid yet** (with optional advance).
-5. **Save & make bill** → *Send bill PDF on WhatsApp* opens the share sheet;
-   pick WhatsApp and the customer.
+Free plan limits: 1 GB stored and 10 GB downloaded per month — roughly 4,000+
+bill photos. Plenty for one shop.
 
-## The bill PDF (v1.1)
-Always **one page**, clean white design with pink accents. Item photos are
-sized to fill the free space (one photo = very big; many photos = a grid).
-Unstitched / Stitched is chosen while billing but is not printed on the PDF.
-The Instagram and "Rate us on Google" buttons on the PDF are real links.
+## 3. Changing a shop's details
+Each app has a small `brand.js`: name, phone numbers, Instagram, Google review
+link, bill-number prefix, colours, Firebase config. Everything else is shared.
+Most details can also be changed inside the app: **More → Shop details**.
 
-## Where data is kept
-Everything (bills and photos) is saved **on this phone only**. Use
-**More → Backup → Download** every week and keep the file in Google Drive.
-**Restore** puts it back on a new phone.
+## 4. Updating the apps
+Changes are pushed to the branch above; GitHub Pages updates in a minute or
+two. Bump the version in each app's `sw.js` (`C=P+'v5'` …) so phones pick it up.
 
-Use one phone for billing — bill numbers (FDS-0001, FDS-0002 …) are counted
-on that phone.
-
-## Shop details
-More → *Shop details on the bill*: name, line under the name, phones,
-Instagram link, Google review link, bill number. The shop address is off by
-default; switch it on there to print it at the bottom of the PDF.
+## 5. Adding another client later
+Copy one app folder (e.g. `docs/fabiz` → `docs/newshop`), change its
+`brand.js` (new `key`, name, prefix…), `logo.jpg`, icons and `manifest.json`,
+and give it its own Firebase project.
