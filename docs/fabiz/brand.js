@@ -11,9 +11,17 @@ window.BRAND={
   review:'https://g.page/r/CUdEQ2JOcPsQECE/review',
   address:'Bande Ali Bldg, Shop No 16, Nawroji Hill Rd No 1, Opp Dongri Bazaar, Opp Ahmedi Restaurant, Mumbai 400009',
   prefix:'FBZ-',
-  version:'2.1',
+  version:'2.2',
   colors:{pink:'#D4146A',pink2:'#F7941D',deep:'#4C1D95',blush:'#FFF1F6',bg:'#FFF8FB'},
-  /* This client's own Firebase project (Project settings → Your apps → Config).
-     null = no online sync yet; bills stay on each phone. */
-  firebase:null
+  /* This client's own Firebase project (account arqamshamsi05@gmail.com).
+     Not a password — web apps are meant to carry this config. */
+  firebase:{
+    apiKey:"AIzaSyBPDIOh1es8JzX34jRzE9Qs3Zo0i8N4vIQ",
+    authDomain:"fabiz-collection-bills.firebaseapp.com",
+    databaseURL:"https://fabiz-collection-bills-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId:"fabiz-collection-bills",
+    storageBucket:"fabiz-collection-bills.firebasestorage.app",
+    messagingSenderId:"1027233807830",
+    appId:"1:1027233807830:web:78e044e6c6c3fa6519b877"
+  }
 };
