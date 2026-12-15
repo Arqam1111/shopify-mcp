@@ -293,6 +293,19 @@ body.onbill .main{padding-bottom:190px}
 .syncbox{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:var(--blush);font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:12px}
 .syncbox i{width:10px;height:10px;border-radius:50%;background:#F5B400;flex:none}
 .syncbox.on i{background:#16B364}.syncbox.err i{background:#E5484D}.syncbox.off i{background:#B9A6B1}
+.instapp{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.instapp img{width:64px;height:64px;border-radius:16px;border:1px solid var(--line);box-shadow:var(--sh)}
+.instapp b{display:block;font-size:18px}.instapp span{font-size:13px;color:var(--grey)}
+.isteps{margin:14px 0 4px;padding:0;list-style:none;counter-reset:st}
+.isteps li{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:8px;font-size:14px;line-height:1.4}
+.isteps li::before{counter-increment:st;content:counter(st);width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;font-weight:800;display:grid;place-items:center;flex:none;font-size:13px}
+.isteps .k{display:inline-flex;align-items:center;gap:4px;background:var(--blush);color:var(--pink);font-weight:700;border-radius:8px;padding:1px 7px}
+.isteps .k .ic{width:16px;height:16px}
+.instwhy{font-size:12.5px;color:var(--grey);margin:6px 2px 0}
+.instcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border-radius:18px;margin-top:14px;color:#fff;
+  background:linear-gradient(135deg,var(--deep),var(--pink));box-shadow:0 10px 24px rgba(158,0,88,.22)}
+.instcard i{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.instcard b{display:block;font-size:14.5px}.instcard span{font-size:12px;opacity:.92}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#2E0F22;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;
   z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -338,6 +351,9 @@ body.onbill .main{padding-bottom:190px}
 <symbol id="i-dress" viewBox="0 0 24 24"><path d="M9 3h6l-1 4 4.5 13.5h-13L10 7z"/><path d="M10 7h4"/></symbol>
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.7 1.3A3.4 3.4 0 0 0 7 18.5z"/><path d="M12 11v5M10 14l2 2 2-2"/></symbol>
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19.5h14"/></symbol>
+<symbol id="i-iosshare" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5v10h11v-10h-2"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor"/></symbol>
+<symbol id="i-phoneapp" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
 </svg>
 
 <aside class="rail">
@@ -373,6 +389,7 @@ body.onbill .main{padding-bottom:190px}
           <button class="tile" onclick="showTab('cust')"><i style="background:#F1E8FF;color:#7C3AED"><svg class="ic"><use href="#i-users"/></svg></i>
             <div class="k">Customers</div><div class="v" id="tCust">0</div><div class="s">Tap to open</div></button>
         </div>
+        <div id="homeInstall"></div>
         <div id="homeReview"></div>
       </div>
       <div>
@@ -477,6 +494,11 @@ body.onbill .main{padding-bottom:190px}
         </div>
       </div>
       <div>
+        <div class="card" id="moreInstall">
+          <div class="chd"><svg class="ic"><use href="#i-phoneapp"/></svg>Install this app</div>
+          <div class="muted">Put the app on the home screen of any phone or computer — it opens full screen, like a normal app.</div>
+          <button class="btn soft full" style="margin-top:12px" onclick="openInstall(true)"><svg class="ic"><use href="#i-download"/></svg>Show me how</button>
+        </div>
         <div class="card">
           <div class="chd"><svg class="ic"><use href="#i-pencil"/></svg>Shop details on the bill</div>
           <label class="lbl">Shop name</label><input class="in" id="sShop" onchange="saveSet()">
@@ -564,6 +586,12 @@ body.onbill .main{padding-bottom:190px}
 <div class="overlay" id="custOv" onclick="if(event.target===this)closeOv('custOv')"><div class="sheet">
   <div class="sh"><b id="cuTitle">Customer</b><button class="shx" onclick="closeOv('custOv')" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div class="sbody" id="cuBody"></div>
+</div></div>
+
+<!-- INSTALL -->
+<div class="overlay" id="instOv" onclick="if(event.target===this)closeInstall()"><div class="sheet">
+  <div class="sh"><b>Install the app</b><button class="shx" onclick="closeInstall()" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="sbody" id="instBody"></div>
 </div></div>
 
 <div class="lightbox" id="lightbox" onclick="closeLightbox()"><button aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button><img id="lbImg" alt=""><p id="lbCap"></p></div>
@@ -1266,6 +1294,60 @@ function startCloud(){
 }
 window.addEventListener('online',()=>{ if(!db)startCloud(); });
 
+/* ================= install guide =================
+   Opened in a normal browser tab, the app explains how to put itself on the
+   home screen; Android/desktop Chrome get the real one-tap install button. */
+let instEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instEvt=e; if(ovStack.includes('instOv'))renderInstall(); renderInstallCard(); });
+window.addEventListener('appinstalled',()=>{ instEvt=null; lsSet(K('installed'),1); if(ovStack.includes('instOv'))closeOv('instOv'); renderInstallCard(); toast('Installed — open it from your home screen'); });
+function isStandalone(){ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }
+function platform(){ const u=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return /CriOS|FxiOS|EdgiOS/.test(u)?'ios-other':'ios';
+  if(/Android/.test(u))return /SamsungBrowser/.test(u)?'samsung':'android';
+  return 'desktop'; }
+function renderInstall(){
+  const pf=platform(), nm=esc(S.shop||BR.shop);
+  let h='<div class="instapp"><img src="logo.jpg" alt=""><div><b>'+nm+'</b><span>Billing app · free · no ads · works offline</span></div></div>';
+  if(instEvt){
+    h+='<button class="btn full" style="margin-top:14px;min-height:56px;font-size:16px" onclick="doInstall()">'+ic('download')+'Install app</button>'+
+       '<div class="instwhy">One tap — the app icon appears on your home screen.</div>';
+  }else if(pf==='ios'){
+    h+='<ol class="isteps"><li><span>Tap the <span class="k">'+ic('iosshare')+'Share</span> button at the bottom of Safari</span></li>'+
+       '<li><span>Scroll down and tap <span class="k">Add to Home Screen</span></span></li>'+
+       '<li><span>Tap <span class="k">Add</span> (top right)</span></li></ol>';
+  }else if(pf==='ios-other'){
+    h+='<ol class="isteps"><li><span>Tap the <span class="k">'+ic('iosshare')+'Share</span> button (next to the address bar)</span></li>'+
+       '<li><span>Tap <span class="k">Add to Home Screen</span> → <span class="k">Add</span></span></li></ol>'+
+       '<div class="instwhy">Not there? Copy this link, open it in <b>Safari</b> and follow the steps.</div>';
+  }else if(pf==='android'||pf==='samsung'){
+    h+='<ol class="isteps"><li><span>Tap <span class="k">'+ic('dots')+(pf==='samsung'?'Menu':'')+'</span> at the '+(pf==='samsung'?'bottom right':'top right')+' of the browser</span></li>'+
+       '<li><span>Tap <span class="k">Install app</span> or <span class="k">Add to Home screen</span></span></li>'+
+       '<li><span>Tap <span class="k">Install</span> / <span class="k">Add</span></span></li></ol>'+
+       '<div class="instwhy">Best in <b>Chrome</b>. If you opened the link inside WhatsApp, tap '+ic('dots')+' → <b>Open in Chrome</b> first.</div>';
+  }else{
+    h+='<ol class="isteps"><li><span>In Chrome or Edge, click the <span class="k">'+ic('download')+'install</span> icon at the right end of the address bar</span></li>'+
+       '<li><span>Click <span class="k">Install</span></span></li></ol>'+
+       '<div class="instwhy">No icon? Open the browser menu → <b>Cast, save and share</b> → <b>Install page as app</b>, or just bookmark the link.</div>';
+  }
+  h+='<button class="btn ghost full" style="margin-top:14px" onclick="closeInstall()">Maybe later</button>'+
+     '<button class="delb" style="color:var(--grey)" onclick="lsSet(K(\'instHide\'),1);closeInstall()">Don\u2019t show this again</button>';
+  $('instBody').innerHTML=h;
+}
+function openInstall(force){ if(isStandalone()&&!force)return; renderInstall(); openOv('instOv'); }
+function closeInstall(){ lsSet(K('instSeen'),Date.now()); closeOv('instOv'); renderInstallCard(); }
+async function doInstall(){ if(!instEvt)return; instEvt.prompt(); try{ const r=await instEvt.userChoice; if(r&&r.outcome==='accepted'){ instEvt=null; closeOv('instOv'); } }catch(e){} }
+function renderInstallCard(){
+  const show=!isStandalone();
+  if($('moreInstall'))$('moreInstall').classList.toggle('hide',!show);
+  const H=$('homeInstall'); if(!H)return;
+  H.innerHTML=show?'<button class="instcard" onclick="openInstall(true)"><i>'+ic('phoneapp')+'</i><span><b>Install this app on your phone</b>Opens full screen from your home screen — tap to see how</span>'+ic('chev')+'</button>':'';
+}
+function maybeShowInstall(){
+  if(isStandalone()||lsGet(K('instHide'),0)||lsGet(K('installed'),0))return;
+  const seen=lsGet(K('instSeen'),0); if(seen&&Date.now()-seen<3*86400000)return;
+  setTimeout(()=>{ if(!ovStack.length&&!isStandalone())openInstall(); },1200);
+}
+
 /* ================= start ================= */
 (async function start(){
   await idbOpen();
@@ -1274,6 +1356,7 @@ window.addEventListener('online',()=>{ if(!db)startCloud(); });
   applyBrandText(); updateSync();
   renderHome();
   setTimeout(startCloud,30);
+  renderInstallCard(); maybeShowInstall();
   history.replaceState({base:1},'');
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

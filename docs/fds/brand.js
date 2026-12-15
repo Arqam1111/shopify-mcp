@@ -11,7 +11,7 @@ window.BRAND={
   review:'https://g.page/r/CUdEQ2JOcPsQECE/review',
   address:'Bande Ali Bldg, Shop No 16, Nawroji Hill Rd No 1, Opp Dongri Bazaar, Opp Ahmedi Restaurant, Mumbai 400009',
   prefix:'FDS-',
-  version:'2.0',
+  version:'2.1',
   colors:{pink:'#E6007E',pink2:'#FF4FA7',deep:'#9E0058'},
   /* This client's own Firebase project (Project settings → Your apps → Config).
      null = no online sync yet; bills stay on each phone. */

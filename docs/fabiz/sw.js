@@ -3,7 +3,7 @@
    Another shop app can live on the same web address, so only this app's own
    caches (names starting with "fabiz-") are ever cleared. */
 const P='fabiz-';
-const C=P+'v4';
+const C=P+'v5';
 const FONTS=P+'fonts';
 const SHELL=['./','index.html','brand.js','pdf.js','jspdf.umd.min.js','manifest.json','logo.jpg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{
