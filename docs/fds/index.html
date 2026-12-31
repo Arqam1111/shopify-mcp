@@ -492,6 +492,11 @@ body.onbill .main{padding-bottom:190px}
           <input type="file" id="restoreFile" accept="application/json,.json" hidden onchange="importBackup(this)">
           <div class="muted" id="lastBackup" style="margin-top:10px"></div>
         </div>
+        <div class="card">
+          <div class="chd"><svg class="ic"><use href="#i-cloud"/></svg>Shop password</div>
+          <div class="muted">Locks your customers' names, numbers and bills, so only phones signed in with the shop password can read them.</div>
+          <button class="btn ghost full" style="margin-top:12px" onclick="openLock()">Shop password</button>
+        </div>
       </div>
       <div>
         <div class="card" id="moreInstall">
@@ -600,6 +605,7 @@ body.onbill .main{padding-bottom:190px}
 
 <script src="jspdf.umd.min.js"></script>
 <script src="pdf.js"></script>
+<script src="lock.js"></script>
 <script>
 /* ================= basics ================= */
 const $=id=>document.getElementById(id);
@@ -1239,12 +1245,16 @@ async function flushCloud(){
   } finally{ flushing=false; updateSync(); if(flushAgain){ flushAgain=false; setTimeout(flushCloud,50); } }
 }
 function cloudFail(e){ const c=(e&&(e.code||e.message))||'error'; console.warn('sync',c);
-  if(/permission|denied|PERMISSION/i.test(c))cloudErr='blocked'; else if(!/timeout/.test(c))cloudErr='error'; updateSync(); }
+  if(/permission|denied|PERMISSION/i.test(c)){ cloudErr='blocked'; ShopLock.refused(e); } else if(!/timeout/.test(c))cloudErr='error'; updateSync(); }
+/* the database rule that lets only this shop account in — copied from More → Shop password */
+function lockRules(email){ const only="auth != null && auth.token.email === '"+email+"'";
+  return JSON.stringify({rules:{'.read':only,'.write':only}},null,2); }
+function openLock(){ if(!db){ toast('Needs internet — try again in a moment'); startCloud(); return; } ShopLock.open(); }
 function pendingCount(){ return Object.keys(cloudQueue()).length+lsGet(K('phq'),[]).length; }
 function updateSync(){
   const n=pendingCount(); let st, txt, long;
   if(!BR.firebase){ st='off'; txt='This phone only'; long='Online sync is not set up — bills are saved on this phone only.'; }
-  else if(cloudErr==='blocked'){ st='err'; txt='Sync blocked'; long='Sync is blocked by the online database settings. Bills are safe on this phone — ask the person who set up the app.'; }
+  else if(cloudErr==='blocked'){ st='err'; txt='Locked'; long='This phone needs the shop password before it can sync. Bills already here are safe.'; }
   else if(!cloudOn){ st='off'; txt=n?'Offline · '+n+' to sync':'Offline'; long='No internet. Bills are saved on this phone'+(n?' and '+n+' change'+(n===1?'':'s')+' will sync':' and will sync')+' when it is back.'; }
   else if(n){ st='wait'; txt='Syncing…'; long='Sending '+n+' change'+(n===1?'':'s')+' (photos can take a moment)…'; }
   else { st='on'; txt='Synced'; long='Synced — every phone that opens this link sees the same bills and reports.'; }
@@ -1285,7 +1295,8 @@ function startCloud(){
     if(!firebase.auth)await loadScript(B+'firebase-auth.js');
     const app=(firebase.apps||[]).find(a=>a.name===BR.key)||firebase.initializeApp(BR.firebase,BR.key);
     db=app.database();
-    try{ await app.auth().signInAnonymously(); }catch(e){ console.warn('auth',e); }
+    /* keeps the shop's sign-in if this phone has one; see lock.js */
+    await ShopLock.start({id:BR.key,name:BR.shop,color:BR.colors.deep||BR.colors.pink,auth:()=>app.auth(),rules:lockRules});
     db.ref('.info/connected').on('value',sn=>{ cloudOn=!!sn.val(); updateSync(); if(cloudOn){ flushCloud(); refreshSoon(); } });
     db.ref(BR.key+'/bills').on('value',sn=>applyCloudBills(sn.val()),cloudFail);
     db.ref(BR.key+'/settings').on('value',sn=>applyCloudSettings(sn.val()),cloudFail);

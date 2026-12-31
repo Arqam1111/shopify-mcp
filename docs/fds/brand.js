@@ -11,7 +11,7 @@ window.BRAND={
   review:'https://g.page/r/CUdEQ2JOcPsQECE/review',
   address:'Bande Ali Bldg, Shop No 16, Nawroji Hill Rd No 1, Opp Dongri Bazaar, Opp Ahmedi Restaurant, Mumbai 400009',
   prefix:'FDS-',
-  version:'2.2',
+  version:'2.3',
   colors:{pink:'#E6007E',pink2:'#FF4FA7',deep:'#9E0058'},
   /* This client's own Firebase project (account arqamshamsi05@gmail.com).
      Not a password — web apps are meant to carry this config. */
